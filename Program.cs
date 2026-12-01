@@ -5,6 +5,7 @@ using Random_Elements.Randomizers;
 using Random_Elements.Processors;
 using Random_Elements.Processors.Aggregations;
 using Random_Elements.Processors.Aggregations.Math;
+using Random_Elements.Processors.Aggregations.Sets;
 using Random_Generator_Mk_2;
 
 string[] YES = { "Y", "y", "yes", "Yes", "YES" };
@@ -236,6 +237,23 @@ createGenerator<int> setUpGeneratorFactory(bool staticDicePool, int mode)
             {
                 return () => { return new WalkingDeadSimulation(GetInt("How many dice?"), rng); };
             }
+        //8. Number of distinct results in a roll.
+        case 8:
+            if (staticDicePool)
+            {
+                Die<int>[] dicepool = createDicePool();
+                underlying=new MultiGenerator<int>(dicepool);
+                return () => { return new Count<int>(new Distinct<int>(underlying)); };
+            }
+            else
+            {
+                return () =>
+                {
+                    Die<int>[] dicepool = createDicePool();
+                    underlying = new MultiGenerator<int>(dicepool);
+                    { return new Count<int>(new Distinct<int>(underlying)); };
+                };
+            }
         default:
             throw new Exception("Invalid mode selected.");
     }
@@ -261,11 +279,12 @@ else
 int mode = GetInt("Select mode:\n" +
     "1: Sum of dice.\n" +
     "2: Sum of dice, drop lowest.\n" +
-    "3: Highest of multiple dice./n" +
+    "3: Highest of multiple dice.\n" +
     "4: Successes against target number.\n" +
     "5: Exploding successes against target number.\n" +
     "6: Experimental dice mechanic: GEARS.\n" +
-    "7: Stored test: The Walking Dead rolls until botch.", 1, 7);
+    "7: Stored test: The Walking Dead rolls until botch.\n" +
+    "8: Number of distinct results in a roll.", 1, 8);
 if(staticDicePool && !monteCarlo)
     generatorFactory=setUpGeneratorFactory(staticDicePool, mode);
 

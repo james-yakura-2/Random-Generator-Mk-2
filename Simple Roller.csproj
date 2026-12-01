@@ -18,6 +18,9 @@
     <None Remove="Desktop\**" />
     <None Remove="Random Elements\**" />
     <None Remove="Random Generator\**" />
+    <Compile Remove="EOTEDice\**" />
+    <EmbeddedResource Remove="EOTEDice\**" />
+    <None Remove="EOTEDice\**" />
   </ItemGroup>
 
   <ItemGroup>
